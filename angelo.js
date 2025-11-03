@@ -15,12 +15,20 @@ const port = 3000;
 const MONGO_URI = process.env.MONGO_URI;
 const MONGO_DATABASE = process.env.MONGO_DATABASE || "angelo";
 
-mongoose.connect(`${MONGO_URI}/${MONGO_DATABASE}`, {
-  useNewUrlParser: true,
+
+mongoose.connect(MONGO_URI, {
+ // Remova a concatenação da string!
+ // E use a variável MONGO_DATABASE como o nome do DB para o Mongoose
+ dbName: MONGO_DATABASE,// <-- A LINHA CRÍTICA ADICIONADA/CORRIGIDA
+
+// Manter estas para remover os warnings, embora sejam padrão
+useNewUrlParser: true,
   useUnifiedTopology: true,
 })
-.then(() => console.log(`✅ MongoDB conectado ao banco: ${MONGO_DATABASE}`))
-.catch((err) => console.error("❌ Erro ao conectar MongoDB:", err));
+  .then(() => console.log(`✅ MongoDB conectado ao banco: ${MONGO_DATABASE}`))
+  .catch((err) => console.error("❌ Erro ao conectar MongoDB:", err));
+
+// ----------------------------------------------------
 
 // 🔹 Middleware
 app.use(

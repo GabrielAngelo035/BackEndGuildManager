@@ -54,7 +54,7 @@ router.post("/register", async (req, res) => {
         name: nickName || email.split("@")[0],
       },
       SECRET,
-      { expiresIn: "1h" }
+      { expiresIn: "2h" }
     );
 
     res.status(201).json({

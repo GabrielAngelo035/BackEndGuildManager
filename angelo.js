@@ -5,6 +5,7 @@ const authRoutes = require("./src/routes/auth");
 const index = require("./src/routes/index");
 const guilds = require("./src/routes/guild");
 const users = require("./src/routes/users");
+const quest = require("./src/routes/questsrote");
 const mongoose = require("mongoose");
 const cors = require("cors");
 
@@ -33,7 +34,7 @@ useNewUrlParser: true,
 // 🔹 Middleware
 app.use(
   cors({
-    origin: ["http://localhost:5173", "http://guildmanager.space/","srv1097450.hstgr.cloud"],
+    origin: ["http://localhost:5173", "http://guildmanager.space:3000","srv1097450.hstgr.cloud"],
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
@@ -42,11 +43,12 @@ app.use(
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ limit: "10mb", extended: true }));
 
-// 🔹 Rotas
+
 app.use("/auth", authRoutes);
 app.use("/test", index);
 app.use("/users", users);
 app.use("/guilds", guilds);
+app.use("/quest", quest);
 app.use(routes);
 
 // 🔹 Start do servidor

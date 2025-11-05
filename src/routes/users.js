@@ -227,7 +227,6 @@ router.delete("/leaveguild/:iduser", authorize("walker"), async (req, res) => {
   }
 });
 
-// ... (outras importações no topo de users.js)
 
 // ROTA NOVA: Buscar dados completos de UM usuário por ID
 router.get("/getuser/:id", authorize("walker"), async (req, res) => {

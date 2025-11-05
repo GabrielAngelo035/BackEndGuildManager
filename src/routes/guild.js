@@ -143,7 +143,7 @@ router.post("/create", authorize("admin"), async (req, res) => {
 });
 
 // Busca dados de uma guild específica por ID
-router.get("/getguild/:id", async (req, res) => {
+router.get("/getguild/:id", authorize("walker"), async (req, res) => {
     const { id } = req.params;
 
     try {
@@ -182,7 +182,7 @@ router.get("/getguild/:id", async (req, res) => {
 });
 
 // Busca dados de uma guild específica por NOME
-router.get("/getguild/name/:name", async (req, res) => {
+router.get("/getguild/name/:name", authorize("walker"), async (req, res) => {
     const nameParam = `%${req.params.name}%`; // ✨ CORREÇÃO AQUI
 
     try {
@@ -221,7 +221,7 @@ router.get("/getguild/name/:name", async (req, res) => {
 // ... (outras importações no topo de guild.js)
 
 // ROTA NOVA: Buscar TODAS as guildas
-router.get("/getall", async (req, res) => {
+router.get("/getall", authorize("walker"), async (req, res) => {
     try {
         // 1. Buscar todos os dados do SQL
         const [sqlGuilds] = await pool.query("SELECT * FROM guildsql ORDER BY name ASC");

@@ -35,6 +35,7 @@ useNewUrlParser: true,
 app.use(
   cors({
     origin: ["http://localhost:5173", "http://guildmanager.space:3000","srv1097450.hstgr.cloud"],
+    origin: ["http://localhost:5173", "http://guildmanager.space"],
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })

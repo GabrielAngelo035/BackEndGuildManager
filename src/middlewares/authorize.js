@@ -1,5 +1,3 @@
-// src/middlewares/authorize.js
-
 const jwt = require("jsonwebtoken");
 const { hasPermission } = require("../config/roles");
 

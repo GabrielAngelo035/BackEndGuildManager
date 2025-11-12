@@ -339,6 +339,72 @@ router.get("/getusersbyguild/:idguild", authorize("walker"), async (req, res) =>
   }
 });
 
+// ROTA NOVA: Buscar todos os usuários ordenados por 'stars' (Ranking)
+// ATUALIZADO: Inclui usuários com 0 ou NULL estrelas
+router.get("/getusersbyrank", authorize("walker"), async (req, res) => {
+  const conn = await pool.getConnection();
+
+  try {
+    // 1️⃣ Buscar dados do MySQL (dadosusersql + users)
+    // Usamos COALESCE para tratar 'stars' NULL como 0
+    // Removemos o WHERE para incluir todos os usuários
+    const [usersRanking] = await conn.query(
+      `
+      SELECT 
+        d.user_id,
+        d.nickName,
+        d.classGame,
+        COALESCE(d.stars, 0) AS stars,  -- Trata NULL como 0
+        u.role,
+        d.ageGame
+      FROM dadosusersql d
+      LEFT JOIN users u ON d.user_id = u.id
+      -- (Cláusula WHERE removida)
+      ORDER BY stars DESC, d.nickName ASC  -- Ordena pelo 'stars' (que agora inclui 0s)
+      `
+    );
+
+    // 2️⃣ Se não houver usuários (tabela dadosusersql vazia)
+    if (usersRanking.length === 0) {
+      conn.release();
+      return res.status(200).json([]);
+    }
+
+    // 3️⃣ Pegar IDs dos usuários encontrados
+    const userIds = usersRanking.map(u => u.user_id);
+
+    // 4️⃣ Buscar dados do MongoDB (fotos)
+    const mongoData = await DataUser.find(
+      { user_id: { $in: userIds } },
+      { user_id: 1, photoperfil: 1, photopaisagem: 1 } // Projeção
+    ).lean();
+
+    // 5️⃣ Combinar dados do MySQL e MongoDB
+    const combinedRanking = usersRanking.map(u => {
+      const mongo = mongoData.find(m => m.user_id === u.user_id);
+      return {
+        id: u.user_id,
+        nickName: u.nickName,
+        classGame: u.classGame,
+        stars: u.stars, // Este valor já será 0 se era NULL no banco
+        role: u.role,
+        ageGame: u.ageGame,
+        photoperfil: mongo ? mongo.photoperfil : null,
+        photopaisagem: mongo ? mongo.photopaisagem : null,
+      };
+    });
+
+    // 6️⃣ Enviar resposta
+    res.status(200).json(combinedRanking);
+
+  } catch (err) {
+    console.error("❌ Erro ao buscar ranking de usuários:", err);
+    res.status(500).json({ error: "Erro ao buscar ranking de usuários" });
+  } finally {
+    conn.release();
+  }
+});
+
 // ... (resto do seu código de users.js, como /updateuserguild, /leaveguild, etc.)
 module.exports = router;
 

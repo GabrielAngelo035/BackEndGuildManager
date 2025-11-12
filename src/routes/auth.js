@@ -5,7 +5,7 @@ const bcrypt = require("bcrypt");
 const DataUser = require("../models/datauser.js"); // seu modelo Mongoose 
 const router = express.Router();
 const SECRET = process.env.JWT_SECRET;
-
+const authorize = require("../middlewares/authorize.js");
 // --- Users Register ---
 router.post("/register", async (req, res) => {
   const { email, senha, role, name, ageReal, nickName, ageGame, description, type, classGame } = req.body;
@@ -139,6 +139,45 @@ router.post("/login", async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Erro ao fazer login" });
+  }
+});
+
+// --- RESET PASSWORD (ADMIN/UNSECURE) ---
+// ATENÇÃO: Esta rota é insegura! Proteja-a com middleware de admin.
+router.put("/password/reset/:id", authorize("admin"), async (req, res) => {
+  const { id } = req.params;
+  const { newPassword } = req.body; // Recebe apenas a nova senha
+
+  // 1. Validação da nova senha
+  if (!newPassword) {
+    return res.status(400).json({ error: "A nova senha é obrigatória" });
+  }
+  if (newPassword.length < 4) {
+    return res
+      .status(400)
+      .json({ error: "Nova senha deve ter pelo menos 6 caracteres" });
+  }
+
+  try {
+    // 2. Criptografar a nova senha
+    const novaSenhaHash = await bcrypt.hash(newPassword, 10);
+
+    // 3. Atualizar a senha diretamente no banco de dados
+    const [result] = await pool.query(
+      "UPDATE users SET senha = ? WHERE id = ?",
+      [novaSenhaHash, id]
+    );
+
+    // 4. Verificar se o usuário foi encontrado e atualizado
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: "Usuário não encontrado" });
+    }
+
+    res.status(200).json({ message: "Senha atualizada com sucesso" });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Erro ao atualizar senha" });
   }
 });
 

@@ -20,7 +20,7 @@ const MONGO_DATABASE = process.env.MONGO_DATABASE || "angelo";
 mongoose.connect(MONGO_URI, {
  // Remova a concatenação da string!
  // E use a variável MONGO_DATABASE como o nome do DB para o Mongoose
- dbName: MONGO_DATABASE,// <-- A LINHA CRÍTICA ADICIONADA/CORRIGIDA
+ dbName: MONGO_DATABASE,
 
 // Manter estas para remover os warnings, embora sejam padrão
 useNewUrlParser: true,

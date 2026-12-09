@@ -17,7 +17,6 @@
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.19.2",
-    "mongose": "^0.0.2-security",
     "multer": "^2.0.2",
     "mysql2": "^3.15.3"
   },
